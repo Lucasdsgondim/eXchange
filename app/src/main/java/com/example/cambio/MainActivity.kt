@@ -7,7 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
@@ -19,7 +21,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontVariation.weight
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -42,9 +46,10 @@ class MainActivity : ComponentActivity() {
 }
 // Modelo de dados para a cotação
 data class Cotacao(val moeda: String, val valor: String, val data: String)
-
+@Preview(showBackground = true, locale = "fr")
 @Composable
 fun CurrencyConverterApp() {
+    var inputValue by remember { mutableStateOf("") }
     var cotacoes by remember { mutableStateOf<List<Cotacao>>(emptyList()) }
     val coroutineScope = rememberCoroutineScope()
 
@@ -56,49 +61,34 @@ fun CurrencyConverterApp() {
 
     MaterialTheme {
         Column(
+
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+
         ) {
             // Imagem de dinheiro
             Image(
                 painter = painterResource(id = R.drawable.ic_money), // Substitua por sua imagem
                 contentDescription = stringResource(id = R.string.money_image_description),
-                contentScale = ContentScale.Fit,
+                contentScale = ContentScale.FillHeight,
+                modifier = Modifier
+                    .weight(3f))
+
+
+            OutlinedTextField(
+                value = inputValue,
+                onValueChange = { inputValue = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(150.dp)
+                    .weight(1f),
+                singleLine = true,
+                label = { Text(text = stringResource(id = R.string.enter_value_hint)) },
+                shape = MaterialTheme.shapes.small,
+
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
-                // Campo para inserção do valor
-                var inputValue by remember { mutableStateOf("") }
-                BasicTextField(
-                    value = inputValue,
-                    onValueChange = { inputValue = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(15.dp),
-                    singleLine = true,
-                    decorationBox = { innerTextField ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(8.dp)
-                                .background(Color.LightGray),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            if (inputValue.isEmpty()) Text(
-                                stringResource(id = R.string.enter_value_hint),
-                                color = Color.Gray
-                            )
-                            innerTextField()
-                        }
-                    }
-               )
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             // Campo de seleção de conversão
 
@@ -111,41 +101,71 @@ fun CurrencyConverterApp() {
             val locale = Resources.getSystem().configuration.locales[0].language
             val menuColor = if (locale == "pt") Color.LightGray else Color.Magenta
             var selectedConversion by remember { mutableStateOf(conversionOptions.first()) }
-            DropdownMenuField(
-                options = conversionOptions,
-                selectedOption = selectedConversion,
-                onOptionSelected = { selectedConversion = it },
-                colorMenu=menuColor
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
+            Box(modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+                contentAlignment = Alignment.Center){
+                DropdownMenuField(
+                    options = conversionOptions,
+                    selectedOption = selectedConversion,
+                    onOptionSelected = { selectedConversion = it },
+                    colorMenu = menuColor
+                )
+            }
 
             // Campo para exibição do resultado da conversão
-            Text(
-                text = stringResource(id = R.string.result_text, (inputValue.toDoubleOrNull() ?: 0.0) * 5.0),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
+            Card(modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                )) {
+                Box(modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center){
+                    Text(
+                        text = stringResource(
+                            id = R.string.result_text,
+                            (inputValue.toDoubleOrNull() ?: 0.0) * 5.0
+                        ),
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
 
             // Lista de últimas cotações
-            Text(
-                text = stringResource(id = R.string.latest_quotes_title),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
 
-            Spacer(modifier = Modifier.height(8.dp))
 
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(cotacoes) { cotacao ->
+            Card(modifier = Modifier
+                .fillMaxWidth()
+                .weight(7f),
+                shape = MaterialTheme.shapes.small,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                )
+            ){
+                Column(modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(6.dp)) {
                     Text(
-                        text = "${cotacao.moeda}: ${cotacao.valor} (${cotacao.data})",
-                        modifier = Modifier.padding(vertical = 4.dp)
+                        text = stringResource(id = R.string.latest_quotes_title),
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(8.dp)
                     )
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(cotacoes) { cotacao ->
+                            Text(
+                                text = "${cotacao.moeda}: ${cotacao.valor} (${cotacao.data})",
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -214,24 +234,36 @@ fun DropdownMenuField(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.fillMaxWidth()) {
-        Button(onClick = { expanded = true }) {
-            Text(text = selectedOption)
+    Box(modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center) {
+        Button(modifier = Modifier
+            .fillMaxSize(),
+            shape = MaterialTheme.shapes.small,
+                onClick = { expanded = true }) {
+            Text(text = selectedOption,
+                fontSize = 20.sp)
+
         }
 
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.background(colorMenu)
-        ) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    onClick = {
-                        onOptionSelected(option)
-                        expanded = false
-                    },
-                    text = { Text(option) }
-                )
+        Box(modifier = Modifier.fillMaxWidth()
+            .padding(16.dp),
+            contentAlignment = Alignment.Center){
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .fillMaxWidth()
+            ) {
+                options.forEach { option ->
+                    DropdownMenuItem(
+                        onClick = {
+                            onOptionSelected(option)
+                            expanded = false
+                        },
+                        text = { Text(option) }
+                    )
+                }
             }
         }
     }

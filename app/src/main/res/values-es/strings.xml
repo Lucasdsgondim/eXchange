@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Cambio</string>
     <string name="money_image_description">Imagem de dinero</string>
-    <string name="enter_value_hint">Cuenta</string>
+    <string name="enter_value_hint">Ingrese el valor</string>
     <string name="euro_to_real">Euro -> Real</string>
     <string name="real_to_euro">Real -> Euro</string>
     <string name="dollar_to_real">Dólar -> Real</string>

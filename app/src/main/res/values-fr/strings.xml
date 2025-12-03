@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Change</string>
+    <string name="money_image_description">Image de monnaie</string>
+    <string name="enter_value_hint">Entrez la valeur</string>
+    <string name="euro_to_real">Euro -> Réal brésilien</string>
+    <string name="real_to_euro">Réal brésilien -> Euro</string>
+    <string name="dollar_to_real">Dollar -> Réal brésilien</string>
+    <string name="dollar_to_euro">Dollar -> Euro</string>
+    <string name="result_text">Résultat : %.2f</string>
+    <string name="latest_quotes_title">Dernière cotation</string>
+    <string name="euro_label">Euro</string>
+    <string name="dollar_label">Dollar</string>
+    <string name="quote_item">%s: R$ %s</string>
+</resources>
